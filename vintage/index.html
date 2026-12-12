@@ -72,6 +72,33 @@
       background: #1a1a1e;
     }
 
+    nav a.raid {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 220px;
+      color: var(--c);
+      border-color: color-mix(in srgb, var(--c) 25%, transparent);
+      background: color-mix(in srgb, var(--c) 6%, transparent);
+    }
+
+    nav a.raid:hover {
+      color: #fff;
+      border-color: color-mix(in srgb, var(--c) 55%, transparent);
+      background: color-mix(in srgb, var(--c) 12%, transparent);
+    }
+
+    nav a.raid img {
+      height: 22px;
+      width: 22px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .tob { --c: #c86a6a; }
+    .cox { --c: #6aac6a; }
+    .tfa { --c: #6a92c8; }
+
     .contact {
       margin-top: 2.5rem;
       font-size: 0.8rem;
@@ -102,11 +129,11 @@
     <p class="tagline">checklist &amp; vintage raid tools</p>
     <a class="back" href="/misc">← back</a>
     <nav>
-      <a href="/osrs/vintlist.html">Team TOB Checklist</a>
-      <a href="/osrs/duotob.html">Duo ToB Checklist</a>
-      <a href="/osrs/tfalist.html">Team TFA Checklist</a>
-      <a href="/osrs/coxlist.html">Team CM Checklist</a>
-      <a href="/osrs/solocm.html">Solo CM Checklist</a>
+      <a class="raid tob" href="/osrs/vintlist.html"><img src="https://oldschool.runescape.wiki/images/Verzik_Vitur_%28final_form%29.png?f9733" alt="" />Team TOB Checklist</a>
+      <a class="raid tob" href="/osrs/duotob.html"><img src="https://oldschool.runescape.wiki/images/Verzik_Vitur_%28final_form%29.png?f9733" alt="" />Duo ToB Checklist</a>
+      <a class="raid tfa" href="/osrs/tfalist.html"><img src="https://oldschool.runescape.wiki/w/Special:FilePath/Ocellus.png" alt="" />Team TFA Checklist</a>
+      <a class="raid cox" href="/osrs/coxlist.html"><img src="https://oldschool.runescape.wiki/w/Special:FilePath/Great_Olm.png" alt="" />Team CM Checklist</a>
+      <a class="raid cox" href="/osrs/solocm.html"><img src="https://oldschool.runescape.wiki/w/Special:FilePath/Great_Olm.png" alt="" />Solo CM Checklist</a>
     </nav>
     <p class="contact">discord <span>@lkurusa</span></p>
   </div>
