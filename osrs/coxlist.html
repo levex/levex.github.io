@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CoX Checklist Review — xarp.us</title>
+  <title>Team CM Checklist Review — xarp.us</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -142,6 +142,16 @@
 
     .check-item:last-child { border-bottom: none; }
 
+    .fundamental-label {
+      padding: 0.65rem 1.25rem 0.4rem;
+      border-bottom: 1px solid #1e1e22;
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #3a3a42;
+    }
+
     .check-row {
       display: flex;
       align-items: center;
@@ -203,6 +213,7 @@
     .status-btn[data-status="❌"].active  { background: #e54e4e44; color: #f07878; box-shadow: inset 0 0 0 1px #e54e4e66; }
     .status-btn[data-status="N/A"].active { background: #88888833; color: #ccc;    box-shadow: inset 0 0 0 1px #88888866; }
 
+    /* Notes area */
     .notes-area { margin-top: 0.55rem; }
 
     .note-row {
@@ -257,6 +268,7 @@
 
     .add-note-btn:hover { background: #3a3a42; color: #e8e8e8; }
 
+    /* Actions */
     .actions {
       display: flex;
       gap: 0.75rem;
@@ -305,6 +317,7 @@
 
     .btn.danger:hover { background: #e54e4e18; border-color: #e54e4e44; color: #e54e4e; }
 
+    /* Preview */
     .preview-section {
       background: #16161a;
       border: 1px solid #2a2a2e;
@@ -378,7 +391,7 @@
     <a class="back" href="/vintage/">← back</a>
 
     <header>
-      <h1>CoX Checklist</h1>
+      <h1>Team CM Checklist</h1>
       <div class="subtitle">Post-raid review sheet generator</div>
     </header>
 
@@ -400,7 +413,7 @@
       </div>
       <div class="meta-field">
         <label for="input-role">Role / Scale</label>
-        <input id="input-role" type="text" placeholder="Solo / Duo / Team" />
+        <input id="input-role" type="text" placeholder="Ironman - Learner team" />
       </div>
     </div>
 
@@ -428,61 +441,52 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'cox-checklist-v1';
+    const STORAGE_KEY = 'cox-checklist-v2';
 
     const WIKI = 'https://oldschool.runescape.wiki';
 
     const BOSSES = [
       {
-        id: 'overall',
-        name: 'Overall',
-        dot: 'dot-overall',
-        icon: null,
-        wikiUrl: `${WIKI}/w/Chambers_of_Xeric`,
-        items: [
-          'Proper Banking',
-          'Major Role and Spec procedures',
-          'Switching gear between rooms + fixing inventory',
-          'Brewing on 15s / Hitting on 120 unless unavoidable',
-          'Communication with the team',
-          'Minimal Tickloss',
-          'Being able to keep up with a s18:30 pace run',
-        ],
-      },
-      {
         id: 'floor1',
-        name: 'Floor 1',
+        name: 'First Floor',
         dot: 'dot-floor1',
         icon: 'https://oldschool.runescape.wiki/images/thumb/Tekton.png/440px-Tekton.png?a32ab',
         wikiUrl: `${WIKI}/w/Chambers_of_Xeric#Floor_1`,
         items: [
-          'Knowing 45 Crabs',
-          'Perfect chop cycle and on time for Ice',
-          'Running shamans',
+          { tier: 'Major', label: 'Minimal tick loss in combat or execution' },
+          { tier: 'Major', label: 'Appropriate pot procedure (Sipping, Dropping, AND Ferrying)' },
+          { tier: 'Major', label: 'Don\'t take unnecessary damage at ice' },
+          { tier: 'Major', label: 'Ability to run Shamans' },
+          { tier: 'Major', label: 'Proper damage mitigation where possible' },
+          { tier: 'Minor', label: 'Appropriate spec procedure (No ZCB at Shamans? Not a game changer - Tekton, bigger issue)' },
+          { tier: 'Minor', label: 'Sweet usage/healing (Not being too low on HP to Vangs)' },
         ],
       },
       {
         id: 'floor2',
-        name: 'Floor 2',
+        name: 'Second Floor',
         dot: 'dot-floor2',
         icon: `${WIKI}/w/Special:FilePath/Vanguard_(melee).png`,
         wikiUrl: `${WIKI}/w/Chambers_of_Xeric#Floor_2`,
         items: [
-          'Bridding at vanguards without losing dps / Looking at vangs hp on their own',
-          'Try TG at thieving',
-          'On time for Vesp',
-          'On time for floor 3',
+          { tier: 'Major', label: 'Vangs spec procedure + not resetting Vanguards (communication/appropriate spec and role order)' },
+          { tier: 'Major', label: 'If Applicable, good Prep Death' },
+          { tier: 'Major', label: 'Knowing thieving route and where to go after dump' },
+          { tier: 'Major', label: 'On time to all rooms, with proper overload sipping' },
         ],
       },
       {
         id: 'floor3',
-        name: 'Floor 3',
+        name: 'Third Floor',
         dot: 'dot-floor3',
         icon: `${WIKI}/w/Special:FilePath/Vasa_Nistirio.png`,
         wikiUrl: `${WIKI}/w/Chambers_of_Xeric#Floor_3`,
         items: [
-          'Vasa tech / no tick loss',
-          'Avoid overkill at mystics',
+          { tier: 'Major', label: 'Do not rag teammates at Guardians' },
+          { tier: 'Major', label: 'No overkill on mystics (letting DCers finish)' },
+          { tier: 'Major', label: 'Mutt specs and pot pickups' },
+          { tier: 'Minor', label: 'Brewing on 15s + brewing to avoid a death (Prio brew 15s, avoid deaths entirely)' },
+          { tier: 'Minor', label: 'Guardians trade (Trios)' },
         ],
       },
       {
@@ -492,15 +496,19 @@
         icon: `${WIKI}/w/Special:FilePath/Great_Olm.png`,
         wikiUrl: `${WIKI}/w/Great_Olm`,
         items: [
-          'Be on time for Olm',
-          'Communicate specs',
-          'Hitting on 120 stats unless unavoidable',
+          { tier: 'Major', label: 'Spec procedure' },
+          { tier: 'Major', label: 'Understanding head mechanics (Understand how to correct mistakes)' },
+          { tier: 'Major', label: 'Proper head jamming' },
+          { tier: 'Minor', label: 'Sweeting between phases' },
+          { tier: 'Minor', label: 'Sharing Pots' },
+          { tier: 'Minor', label: 'Offering tank swaps where applicable' },
         ],
       },
     ];
 
     const STATUSES = ['✅', '❌', 'N/A'];
 
+    // state[bossId][itemIndex] = { r1, r2, notes: string[] }
     const state = {};
     const roomNotes = {};
 
@@ -563,6 +571,8 @@
       scheduleSave();
     }
 
+    // ── DOM building ──────────────────────────────────────────────────────────
+
     function buildChecklist() {
       const container = document.getElementById('checklist');
       container.innerHTML = '';
@@ -581,7 +591,15 @@
         header.innerHTML = dotHtml + iconHtml + nameHtml;
         section.appendChild(header);
 
+        let currentTier = null;
         boss.items.forEach((item, idx) => {
+          if (item.tier && item.tier !== currentTier) {
+            currentTier = item.tier;
+            const tierLabel = document.createElement('div');
+            tierLabel.className = 'fundamental-label';
+            tierLabel.textContent = currentTier;
+            section.appendChild(tierLabel);
+          }
           section.appendChild(buildItem(boss, idx, item));
         });
 
@@ -600,7 +618,7 @@
       }
     }
 
-    function buildItem(boss, idx, label) {
+    function buildItem(boss, idx, item) {
       const itemEl = document.createElement('div');
       itemEl.className = 'check-item';
       itemEl.id = `item-${boss.id}-${idx}`;
@@ -610,7 +628,7 @@
 
       const lbl = document.createElement('div');
       lbl.className = 'check-label';
-      lbl.textContent = label;
+      lbl.textContent = item.label;
 
       row.appendChild(lbl);
       row.appendChild(makeRaidGroup(boss.id, idx, 'r1', 'R1'));
@@ -662,6 +680,7 @@
       removeBtn.setAttribute('aria-label', 'Remove note');
       removeBtn.addEventListener('click', () => {
         state[bossId][idx].notes.splice(noteIdx, 1);
+        // rebuild notes area from scratch for this item to fix indices
         rebuildNotesArea(bossId, idx);
         onChange();
       });
@@ -675,6 +694,7 @@
       const area = document.getElementById(`notes-area-${bossId}-${idx}`);
       if (!area) return;
       const addBtn = area.querySelector('.add-note-btn');
+      // remove all note rows
       area.querySelectorAll('.note-row').forEach(r => r.remove());
       state[bossId][idx].notes.forEach((text, noteIdx) => {
         area.insertBefore(buildNoteRow(bossId, idx, noteIdx, text), addBtn);
@@ -721,6 +741,8 @@
       });
     }
 
+    // ── Markdown ──────────────────────────────────────────────────────────────
+
     function buildMarkdown() {
       const watcher = document.getElementById('input-watcher').value.trim();
       const raiders = document.getElementById('input-raiders').value.trim();
@@ -732,11 +754,18 @@
 
       for (const boss of BOSSES) {
         lines.push(`### ${boss.name}`);
+        let currentTier = null;
         boss.items.forEach((item, idx) => {
+          if (item.tier && item.tier !== currentTier) {
+            if (currentTier !== null) lines.push('');
+            currentTier = item.tier;
+            lines.push(`**${currentTier}**`);
+            lines.push('');
+          }
           const { r1, r2, notes } = state[boss.id][idx];
           const eff1 = r1 === 'N/A' ? null : r1, eff2 = r2 === 'N/A' ? null : r2;
           const status = (!eff1 && !eff2) ? 'N/A' : (!eff2 ? eff1 : (!eff1 ? eff2 : (eff1 === eff2 ? eff1 : `${eff1}/${eff2}`)));
-          lines.push(`${item}, ${status}`);
+          lines.push(`${item.label}, ${status}`);
           notes.forEach(n => { if (n.trim()) lines.push(`- ${n.trim()}`); });
         });
         const rn = (roomNotes[boss.id] || '').trim();
@@ -760,6 +789,8 @@
     function updatePreview() {
       document.getElementById('preview').textContent = buildMarkdown();
     }
+
+    // ── Actions ───────────────────────────────────────────────────────────────
 
     function exportMd() {
       const md = buildMarkdown();
@@ -794,6 +825,8 @@
       buildChecklist();
       onChange();
     }
+
+    // ── Init ──────────────────────────────────────────────────────────────────
 
     blankState();
     loadState();
