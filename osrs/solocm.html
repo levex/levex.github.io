@@ -778,7 +778,7 @@
         boss.items.forEach((item, idx) => {
           if (item.tier && item.tier !== currentTier) {
             currentTier = item.tier;
-            lines.push(`**${currentTier}**`);
+            lines.push(`*${currentTier}*`);
           }
           const { r1, r2, notes } = state[boss.id][idx];
           const eff1 = r1 === 'N/A' ? null : r1, eff2 = r2 === 'N/A' ? null : r2;
