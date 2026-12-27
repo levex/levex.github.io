@@ -787,6 +787,14 @@
 
     // ── Markdown ──────────────────────────────────────────────────────────────
 
+    // Discord subtext (`-# `) keeps notes compact and stops lists from swallowing the next line.
+    function pushSubtext(lines, text) {
+      String(text).split('\n').forEach(line => {
+        const trimmed = line.trim();
+        if (trimmed) lines.push(`-# ${trimmed}`);
+      });
+    }
+
     function buildMarkdown() {
       const watcher = document.getElementById('input-watcher').value.trim();
       const raiders = document.getElementById('input-raiders').value.trim();
@@ -794,32 +802,30 @@
       const role = document.getElementById('input-role').value.trim();
       const header = role ? `${name} - ${role}` : name;
 
-      const lines = [header, ''];
+      const lines = [`**${header}**`, ''];
 
       for (const boss of BOSSES) {
-        lines.push(`### ${boss.name}`);
+        lines.push(`**${boss.name}**`);
         let currentTier = null;
         boss.items.forEach((item, idx) => {
           if (item.tier !== currentTier) {
-            if (currentTier !== null) lines.push('');
             currentTier = item.tier;
             lines.push(`**${currentTier}**`);
-            lines.push('');
           }
           const { r1, r2, notes } = state[boss.id][idx];
           const eff1 = r1 === 'N/A' ? null : r1, eff2 = r2 === 'N/A' ? null : r2;
           const status = (!eff1 && !eff2) ? 'N/A' : (!eff2 ? eff1 : (!eff1 ? eff2 : (eff1 === eff2 ? eff1 : `${eff1}/${eff2}`)));
           lines.push(`${item.label}, ${status}`);
-          notes.forEach(n => { if (n.trim()) lines.push(`- ${n.trim()}`); });
+          notes.forEach(n => { if (n.trim()) pushSubtext(lines, n); });
         });
         const rn = (roomNotes[boss.id] || '').trim();
-        if (rn) { lines.push(''); lines.push(rn); }
+        if (rn) pushSubtext(lines, rn);
         lines.push('');
       }
 
       const generalNotes = document.getElementById('input-general-notes').value.trim();
       if (generalNotes) {
-        lines.push('### Overall Notes');
+        lines.push('**Overall Notes**');
         lines.push(generalNotes);
         lines.push('');
       }
