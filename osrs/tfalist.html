@@ -445,8 +445,6 @@
       </div>
     </div>
 
-    <div class="meta-section" id="pre-trial"></div>
-
     <div id="checklist"></div>
 
     <div class="meta-section" style="margin-top: 0.75rem;">
@@ -455,6 +453,8 @@
         <textarea id="input-general-notes" placeholder="Overall observations or feedback…"></textarea>
       </div>
     </div>
+
+    <div class="meta-section" id="pre-trial"></div>
 
     <div class="actions">
       <button class="btn primary" id="copy-btn" onclick="copyMd()">Copy to clipboard</button>
@@ -873,7 +873,6 @@
       const route = document.getElementById('input-route').value.trim();
 
       const lines = [`**${header}**`];
-      if (review.preTrial !== 'N/A') lines.push(`Pre-trial pass, ${review.preTrial}`);
       if (route) lines.push(`Route: ${route}`);
       lines.push('');
 
@@ -906,6 +905,7 @@
 
       if (watcher) lines.push(`Watcher: ${watcher}`);
       if (raiders) lines.push(`Raiders: ${raiders}`);
+      if (review.preTrial !== 'N/A') lines.push(`Pre-trial pass, ${review.preTrial}`);
 
       return lines.join('\n').trimEnd();
     }
