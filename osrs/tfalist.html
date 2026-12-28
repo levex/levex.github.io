@@ -190,6 +190,8 @@
       flex-shrink: 0;
     }
 
+    #pre-trial .raid-label { color: #e8e8e8; font-size: 0.75rem; }
+
     .raid-label {
       font-size: 0.6rem;
       font-weight: 700;
@@ -443,6 +445,8 @@
       </div>
     </div>
 
+    <div class="meta-section" id="pre-trial"></div>
+
     <div id="checklist"></div>
 
     <div class="meta-section" style="margin-top: 0.75rem;">
@@ -595,7 +599,10 @@
     const roomNotes = {};
     const included = {};
 
+    const review = {};
+
     function blankState() {
+      review.preTrial = 'N/A';
       for (const boss of BOSSES) {
         state[boss.id] = boss.items.map(() => ({ r1: 'N/A', r2: 'N/A', notes: [] }));
         roomNotes[boss.id] = '';
@@ -606,6 +613,7 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          preTrial: review.preTrial,
           watcher: document.getElementById('input-watcher').value,
           raiders: document.getElementById('input-raiders').value,
           name: document.getElementById('input-name').value,
@@ -624,6 +632,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return false;
         const saved = JSON.parse(raw);
+        if (STATUSES.includes(saved.preTrial)) review.preTrial = saved.preTrial;
         document.getElementById('input-watcher').value = saved.watcher || '';
         document.getElementById('input-raiders').value = saved.raiders || '';
         document.getElementById('input-name').value = saved.name || '';
@@ -662,6 +671,9 @@
     // ── DOM building ──────────────────────────────────────────────────────────
 
     function buildChecklist() {
+      document.getElementById('pre-trial').replaceChildren(
+        makeStatusGroup(review, 'preTrial', 'Pre-trial pass')
+      );
       const container = document.getElementById('checklist');
       container.innerHTML = '';
 
@@ -734,8 +746,8 @@
       lbl.textContent = item.label;
 
       row.appendChild(lbl);
-      row.appendChild(makeRaidGroup(boss.id, idx, 'r1', 'R1'));
-      row.appendChild(makeRaidGroup(boss.id, idx, 'r2', 'R2'));
+      row.appendChild(makeStatusGroup(state[boss.id][idx], 'r1', 'R1'));
+      row.appendChild(makeStatusGroup(state[boss.id][idx], 'r2', 'R2'));
 
       const notesArea = document.createElement('div');
       notesArea.className = 'notes-area';
@@ -804,7 +816,7 @@
       });
     }
 
-    function makeRaidGroup(bossId, idx, field, labelText) {
+    function makeStatusGroup(record, field, labelText) {
       const group = document.createElement('div');
       group.className = 'raid-group';
 
@@ -814,18 +826,23 @@
 
       const selector = document.createElement('div');
       selector.className = 'status-selector';
-      selector.id = `sel-${bossId}-${idx}-${field}`;
+      selector.setAttribute('role', 'group');
+      selector.setAttribute('aria-label', labelText);
 
       for (const status of STATUSES) {
         const btn = document.createElement('button');
-        const isActive = state[bossId][idx][field] === status;
+        const isActive = record[field] === status;
         btn.className = 'status-btn' + (isActive ? ' active' : '');
         btn.textContent = status;
         btn.dataset.status = status;
-        btn.setAttribute('aria-label', status);
+        btn.setAttribute('aria-label', status === '✅' ? 'Yes' : status === '❌' ? 'No' : status);
+        btn.setAttribute('aria-pressed', isActive);
         btn.addEventListener('click', () => {
-          state[bossId][idx][field] = status;
-          refreshSelector(bossId, idx, field);
+          record[field] = status;
+          for (const option of selector.children) {
+            option.classList.toggle('active', option === btn);
+            option.setAttribute('aria-pressed', option === btn);
+          }
           onChange();
         });
         selector.appendChild(btn);
@@ -834,14 +851,6 @@
       group.appendChild(lbl);
       group.appendChild(selector);
       return group;
-    }
-
-    function refreshSelector(bossId, idx, field) {
-      const selector = document.getElementById(`sel-${bossId}-${idx}-${field}`);
-      if (!selector) return;
-      selector.querySelectorAll('.status-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.status === state[bossId][idx][field]);
-      });
     }
 
     // ── Markdown ──────────────────────────────────────────────────────────────
@@ -864,6 +873,7 @@
       const route = document.getElementById('input-route').value.trim();
 
       const lines = [`**${header}**`];
+      if (review.preTrial !== 'N/A') lines.push(`Pre-trial pass, ${review.preTrial}`);
       if (route) lines.push(`Route: ${route}`);
       lines.push('');
 
